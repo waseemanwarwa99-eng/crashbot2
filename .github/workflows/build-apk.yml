@@ -1,0 +1,24 @@
+name: Build CrashBot APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o CrashBot.zip -d project
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd project && npx --yes esbuild@0.25.0 crashbot-entry.ts --bundle --format=iife --target=es2019 --outfile=app/src/main/assets/ml.js
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - run: cd project && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrashBot-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
